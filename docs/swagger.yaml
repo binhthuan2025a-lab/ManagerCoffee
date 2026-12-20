@@ -1,0 +1,144 @@
+openapi: 3.0.3
+info:
+  title: Coffee Shop API
+  description: Sinh từ các collection Postman (Auth, product, order, ingredients, My Collection).
+  version: 1.0.0
+servers:
+  - url: http://localhost:3000/api/v1
+    description: Local
+tags:
+  - name: Auth
+  - name: Product
+  - name: Order
+  - name: Ingredients
+  - name: Echo
+paths:
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: registerUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password, full_name, role]
+              properties:
+                username: {type: string, example: nv03}
+                password: {type: string, example: "123456"}
+                full_name: {type: string, example: tran van a}
+                role: {type: string, example: TK}
+      responses:
+        "201": {description: Đăng ký thành công}
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: loginUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username: {type: string, example: nv03}
+                password: {type: string, example: "123456"}
+      responses:
+        "200": {description: Đăng nhập thành công}
+        "401": {description: Sai thông tin đăng nhập}
+  /products:
+    get:
+      tags: [Product]
+      summary: getProduct
+      parameters:
+        - {name: page, in: query, schema: {type: integer, example: 1}}
+        - {name: limit, in: query, schema: {type: integer, example: 8}}
+      responses:
+        "200": {description: Danh sách sản phẩm}
+    post:
+      tags: [Product]
+      summary: addProduct
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                data:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      category: {type: string, example: Drink}
+                      product_name: {type: string, example: Trà đào cam xả}
+                      price: {type: number, example: 170000}
+      responses:
+        "201": {description: Thêm sản phẩm thành công}
+  /orders:
+    post:
+      tags: [Order]
+      summary: createOrder
+      description: "`order` là mảng [tổng tiền, giảm giá, trạng thái]."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                order:
+                  type: array
+                  items: {}
+                  example: [1200000, 0, wait]
+                order_detail:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      product_id: {type: integer, example: 1}
+                      quantity: {type: integer, example: 2}
+                      unit_price: {type: number, example: 800000}
+                      note: {type: string, example: ""}
+      responses:
+        "201": {description: Tạo đơn hàng thành công}
+    patch:
+      tags: [Order]
+      summary: updateOrder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                orderID: {type: integer, example: 2}
+                updateData:
+                  type: object
+                  properties:
+                    status: {type: string, example: completed}
+      responses:
+        "200": {description: Cập nhật thành công}
+  /ingredients:
+    post:
+      tags: [Ingredients]
+      summary: postIngredients
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                data:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      ingredient_name: {type: string, example: Sữa}
+                      unit: {type: string, example: hộp}
+                      stock_quantity: {type: integer, example: 200}
+      responses:
+        "201": {description: Thêm nguyên liệu thành công}
